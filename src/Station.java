@@ -1,6 +1,6 @@
 /**
  * @Author Calvin Bittinger CLIP 77939
- * @Author Mason (*to be filled in*)
+ * @Author Mason Brown CLIP 76851
  * @Overview: The Station class manages a static capacity of Bikes.
  * Each Station has its own unique name and Bikes within the station remain sorted.
  */
@@ -110,4 +110,59 @@ public class Station {
     public String getName() {
         return name;
     }
+
+
+    /**
+     * @return true if the station has a bike in its dock with at least 20% battery
+     */
+    public boolean hasRidableBike() {
+        if(dockSize == 0) {
+            return false;
+        }
+        boolean found = false;
+        int i = 0;
+        do {
+            found = dock[i].isRidable();
+            i++;
+        } while(!found && i<dockSize);
+        return found;
+    }
+    /**
+     * function for charging all the bikes in the dock. Due to the list being sorted by lowest charge first,
+     * if we encounter a bike with a full battery, then we know the rest are also charged.
+     * I called sort at the end of this to cover the case where another bike gets fully charged and possibly
+     * has an ID that should be before the one in front of it.
+     * @param timeInMinutes: not null and >= 0. difference in time between now and the last update
+     */
+    public void chargeAllBatteries(int timeInMinutes) {
+        int i = 0;
+        while(dock[i].getBattery() != 100) {
+            dock[i].chargeBattery(timeInMinutes);
+            i++;
+        }
+        sortBikes();
+    }
+
+    public Bike getBiggestBike() {
+        return dock[dockSize-1];
+    }
+
+    /**
+     * always removes the last or "Biggest" bike in the dock
+     */
+    public void takeBike() {
+        if(dockSize == 1) {
+            dock = new Bike[0];
+            dockSize--;
+        }
+        else {
+            Bike[] newDock = new Bike[--dockSize];
+            for (int i = 0; i < dockSize; i++) {
+                newDock[i] = dock[i];
+            }
+            dock = newDock;
+        }
+    }
+
+
 }

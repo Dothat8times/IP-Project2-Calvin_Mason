@@ -5,8 +5,16 @@
  * Each Bike has its own unique id and a battery level from 0 -> 100.
  */
 public class Bike {
+    private static final int ridableBattery = 20;
     private String id;
     private int battery;
+
+    /**
+     * This attribute is used only for measuring the amount of time a trip takes,
+     * in case multiple bikes are out at once which would ruin being able to use
+     * lastRegisteredTime from TransportSystem for this purpose.
+     *  Not used for anything battery related
+     */
     private int timeOfPickup;
 
     public Bike(String id) {
@@ -45,5 +53,30 @@ public class Bike {
 
     public boolean isInUse() {
         return false;
+    }
+
+    /**
+     * checks if the bike is at a ridable battery percentage
+     * @return true if battery >= 20
+     */
+    public boolean isRidable() {
+        return battery >= ridableBattery;
+    }
+
+
+    public void setTimeOfPickup(int pickupTime) {
+        timeOfPickup = pickupTime;
+    }
+
+    /**
+     * used to update the charge of the battery by 1 percent for every minute it's been in a dock (MAX 100)
+     * time In minutes needs to be the difference in timeStamp between the current time and the last time
+     * @param timeInMinutes not null and >= 0
+     */
+    public void chargeBattery(int timeInMinutes) {
+        battery += timeInMinutes;
+        if(battery > 100) {
+            battery = 100;
+        }
     }
 }
