@@ -107,6 +107,7 @@ public class Main {
                 case (REGISTER_CMD) -> runRegisterCommand(in, transportSystem);
                 case (INSTALL_CMD) -> runInstallCommand(in, transportSystem);
                 case (ADD_CMD) -> runAddCommand(in,transportSystem);
+                case (PICKUP_CMD) -> runPickupCommand(in, transportSystem);
                 default -> runInvalidCommand();
             }
             in.nextLine();
@@ -124,6 +125,15 @@ public class Main {
         System.out.printf(INVALID_CMD_REPLY);
     }
 
+
+    /**
+     * Called when the user inputs the register command, a username and a balance.
+     * prints the USER_ALREADY_REGISTERED if the username already belongs to a registered user
+     * Prints the REGISTER_REPLY string if the username isn't already taken and calls adduser on the transport system
+     * @param in open and not null
+     * @param transportSystem not null
+     */
+
     private static void runRegisterCommand(Scanner in, TransportSystem transportSystem) {
         String username = in.next();
         int balance = in.nextInt();
@@ -137,6 +147,38 @@ public class Main {
 
     private static double centsToEuros(int cents) {
         return cents / 100.00;
+
+    }
+
+    /**
+     * called when the pickup command is typed in, used to pick up a bike and start using it
+     * prints the PICKUPREPLY string with the bike Id of the picked up bike when successful
+     * @param in not null not closed
+     * @param transportSystem not null
+     */
+    private static void runPickupCommand(Scanner in, TransportSystem transportSystem) {
+        String username = in.next();
+        String stationName = in.next();
+        int timestamp = in.nextInt();
+        if(!transportSystem.userAlreadyExists(username)) {
+            System.out.printf(USER_NOT_REGISTERED, username);
+        }
+        else if (transportSystem.userRiding(username)) {
+            System.out.printf(USER_ALREADY_RIDING, username);
+        }
+        else if(!transportSystem.hasStation(stationName)) {
+            System.out.printf(STATION_NOT_FOUND, stationName);
+        }
+        else if(!transportSystem.hasEnoughToride(username)) {
+            System.out.print(INSUFFICIENT_BALANCE);
+        }
+        else if (!transportSystem.hasRidableBike(stationName)) {
+            System.out.print(NO_BIKE_AVAILABLE);
+        }
+        else {
+            transportSystem.pickUp(username, stationName, timestamp);
+            System.out.printf(PICKUP_REPLY, transportSystem.getPickUpBikeId());
+        }
 
     }
 

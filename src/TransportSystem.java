@@ -159,6 +159,11 @@ public class TransportSystem {
         ridingSize = 0;
     }
 
+    /** Takes a string representing a username and an int representing the starting balance of a user
+     * Adds the user to the list of users attribute
+     * @param name not already in use by another user and not null
+     * @param balance not null
+     */
     public void addUser(String name, int balance) {
         if (usersSize < DEFAULT_CAPACITY) {
             users[usersSize] = new User(name, balance);
@@ -173,6 +178,12 @@ public class TransportSystem {
             users = newList;
         }
     }
+
+    /**
+     * Takes a string representing a username and checks the list of registered users for a user with that name
+     * @param username
+     * @return true if the username already belongs to a registered user, false if not
+     */
     public boolean userAlreadyExists(String username) {
         if (usersSize == 0) {
             return false;
@@ -185,4 +196,102 @@ public class TransportSystem {
         } while (!found && i<usersSize);
         return found;
     }
+
+    /**
+     * Takes a username as input and returns the index of the user matching that name
+     * @param username userAlreadyExists(username) = true
+     * @return index of user
+     */
+    private int userIndex(String username) {
+        boolean found = false;
+        int i = -1;
+        do {
+            i++;
+            found = users[i].getName().equals(username);
+        } while (!found && i<usersSize);
+        return i;
+    }
+
+    /**
+     * takes username as input and returns whether the user with that username is riding a bike at the moment
+     * @param username userAlreadyExists(username) = true
+     * @return true if the user with the matching username is currently using a bike and false if not
+     */
+    public boolean userRiding(String username) { return users[userIndex(username)].isRiding(); }
+
+    public boolean hasEnoughToride(String username) { return users[userIndex(username)].enoughToRide(); }
+
+    public boolean hasRidableBike(String station) { return stations[stationIndex(station)].hasRidableBike(); }
+
+
+    /**
+     * calls all the methods necessary to complete the pickup command
+     * so, making the users riding attribute true, updating the battery percentage of all the bikes in docks
+     * setting the last registered time to the current time and adding the selected bike to the riding array
+     * @param username not null and belonging to a valid user
+     * @param station not null and belonging to a valid station(hasRidableBikes = true)
+     * @param timestamp not null and >= lastregRsteredTime
+     */
+    public void pickUp(String username, String station, int timestamp) {
+        users[userIndex(username)].startRiding();
+        updateDockedBikesBattery(timestamp);
+        lastRegisteredTime = timestamp;
+        growRidingBikes(station, timestamp);
+
+    }
+
+    /**
+     * iterates through all the stations and updates the charge on all their docked bikes
+     * if there is a time gap between lastRegisteredTime and timeStamp
+     * @param timeStamp not null, >= lastRegisteredTime
+     */
+    private void updateDockedBikesBattery(int timeStamp) {
+        int numMinutesPast = timeStamp - lastRegisteredTime;
+        if (numMinutesPast == 0) {
+            return;
+        }
+        for(int i=0;i<stationsSize; i++) {
+            stations[i].chargeAllBatteries(numMinutesPast);
+        }
+    }
+
+    /**
+     * Handles adding a bike to the ridingBikes array removing said bike from its dock at its station
+     * @param station not null and belonging to an existing station
+     * @param timestamp not null and >= lastRegisteredTime
+     */
+    private void growRidingBikes(String station, int timestamp) {
+        int stationIdx = stationIndex(station);
+        Bike bikeBeingTaken = stations[stationIdx].getBiggestBike();
+        bikeBeingTaken.setTimeOfPickup(timestamp);
+        if(ridingBikes.length == 0) {
+            ridingBikes = new Bike[1];
+            ridingBikes[0] = bikeBeingTaken;
+            stations[stationIdx].takeBike();
+        }
+        else {
+            Bike[] newRiding = new Bike[ridingSize+1];
+            for(int i=0; i<ridingSize; i++) {
+                newRiding[i] = ridingBikes[i];
+            }
+            newRiding[ridingSize] = bikeBeingTaken;
+            ridingBikes = newRiding;
+        }
+        ridingSize++;
+    }
+
+    /**
+     * gets bikeId for reply to successful pickUp command
+     * @return last bike in ridingBikes list because
+     *      this only gets called right after the pickup method
+     *      so it will always be the bike that was just picked up
+     */
+    public String getPickUpBikeId() {
+        return ridingBikes[ridingSize-1].getId();
+    }
+
+    private void shrinkRidingBikes(Bike bike) {
+
+    }
+
 }
