@@ -39,7 +39,8 @@ public class Main {
     private static final String STATION_FULL = "Station %s is full.%n";
     private static final String RETURN_REPLY = "Cost: %f euros.%n";
     private static final String STATION_HAS_NO_BIKES = "Station %s has no bikes.%n";
-    private static final String STATION_REPLY = "%s: %d/%d docks occupied.\n %d, %d%%.\n %d, %d%%.%n";
+    private static final String STATION_REPLY = "%s: %d/%d docks occupied.%n";
+    private static final String BIKE_LIST_FORMAT = "%s, %d:%%.%n";
     private static final String INVALID_AMOUNT = "Invalid amount %f euros.%n";
     private static final String PAY_REPLY = "%s has a balance of %f euros.%n";
     private static final String NO_TRIPS_REGISTERED = "No trips registered.%n";
@@ -114,7 +115,7 @@ public class Main {
             in.nextLine();
             command = in.next();
         }while(!command.equals(EXIT_CMD));
-        System.out.printf(EXIT_REPLY);
+        System.out.print(EXIT_REPLY);
     }
 
     /**
@@ -123,7 +124,7 @@ public class Main {
      * program.
      */
     private static void runInvalidCommand(){
-        System.out.printf(INVALID_CMD_REPLY);
+        System.out.print(INVALID_CMD_REPLY);
     }
 
 
@@ -203,6 +204,37 @@ public class Main {
             System.out.printf(RETURN_REPLY, centsToEuros(transportSystem.getLastTripCost()));
         }
 
+    }
+
+    /**
+     * Reads in the name of Station the user wants to check. Prints out the appropriate
+     * error messages if the user attempts to check a Station that doesn't exist or a
+     * Station that is empty.
+     * If all conditions are met, the Station's capacity and amount of Bikes docked are
+     * shown and each Bike docked is listed with their name and battery %.
+     * @param in: Open and non-null Scanner
+     * @param tSystem: non-null TransportSystem
+     */
+    private static void runStationCommand(Scanner in, TransportSystem tSystem){
+        String stationName = in.next();
+        int givenTime = in.nextInt();
+        if(!tSystem.hasStation(stationName)){
+            System.out.printf(STATION_NOT_FOUND, stationName);
+        }
+        else if(tSystem.stationIsEmpty(stationName)){
+            System.out.printf(STATION_FULL, stationName);
+        }
+        else{//preconditions for getStationDockedAmount and getBikeIterator met
+            tSystem.updateTime(givenTime);
+            int capacity = tSystem.getStationCapacity(stationName);
+            int dockedAmount = tSystem.getStationDockedAmount(stationName);
+            BikeIterator it = tSystem.getBikeIterator(stationName);
+            System.out.printf(STATION_REPLY,stationName,dockedAmount,capacity);
+            while(it.hasNext()){
+                Bike tempBike = it.next();
+                System.out.printf(BIKE_LIST_FORMAT,tempBike.getId(),tempBike.getBattery());
+            }
+        }
     }
 
     public static void main(String[] args){

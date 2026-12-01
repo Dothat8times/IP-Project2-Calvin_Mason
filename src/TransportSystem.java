@@ -358,5 +358,54 @@ public class TransportSystem {
         return lastTripCost;
     }
 
+    /**
+     * Checks a specific Stations in stations to see if it is full
+     * @param stationName: String of the Station's name to be checked
+     * @return True if the Station is empty, False otherwise.
+     * @pre hasStation(stationName) == true (same precondition as stationIndex)
+     */
+    public boolean stationIsEmpty(String stationName){
+        return stations[stationIndex(stationName)].isEmpty();
+    }
 
+    /**
+     * Updates the system with a new given time
+     * @param newTime: Int value of the new time
+     * @pre newTime >= 0 and newTime >= lastRegisteredTime
+     */
+    public void updateTime(int newTime){
+        updateDockedBikesBattery(newTime);
+        lastRegisteredTime = newTime;
+    }
+
+    /**
+     * Provides the capacity of the stationName Station
+     * @param stationName: String name of the desired Station
+     * @return Int value of the max capacity of the Station
+     * @pre hasStation(stationName) == true
+     */
+    public int getStationCapacity(String stationName){
+        return stations[stationIndex(stationName)].getCapacity();
+    }
+
+    /**
+     * Provides the amount of Bikes docked at the stationName Station
+     * @param stationName: String name of the desired Station
+     * @return Int value of the amount of Bikes docked at the Station
+     * @pre hasStation(stationName) == true && stationIsEmpty(stationName) == false.
+     */
+    public int getStationDockedAmount(String stationName){
+        return stations[stationIndex(stationName)].getDockSize();
+    }
+
+    /**
+     * Provides a BikeIterator for a given Station (used to display all bikes
+     * at the station).
+     * @param stationName: String name of the desired Station
+     * @return BikeIterator for the array of Bikes at the Station
+     * @pre hasStation(stationName) == true && stationIsEmpty(stationName) == false.
+     */
+    public BikeIterator getBikeIterator(String stationName){
+        return stations[stationIndex(stationName)].getBikeIterator();
+    }
 }

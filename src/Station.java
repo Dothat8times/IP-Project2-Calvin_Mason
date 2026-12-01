@@ -93,6 +93,15 @@ public class Station {
     }
 
     /**
+     * Checks if the Station currently has no docked Bikes
+     * @return True if the station is empty, false otherwise
+     * @pre none
+     */
+    public boolean isEmpty(){
+        return dockSize == 0;
+    }
+
+    /**
      * Adds a new Bike to the Station
      * @param bikeId: String name of the Bike to be added
      * @pre isFull() == false
@@ -111,9 +120,15 @@ public class Station {
         return name;
     }
 
-    public int getDockSize() {
+    /**
+     * Provides the amount of Bikes docked at the Station
+     * @return Int value of the amount of Bikes at the Station
+     * @pre none
+     */
+    public int getDockSize(){
         return dockSize;
     }
+
 
     /**
      * @return true if the station has a bike in its dock with at least 20% battery
@@ -181,6 +196,12 @@ public class Station {
             sortBikes();
         }
 
+    }
+
+
+    public BikeIterator getBikeIterator(){
+        sortBikes();
+        return new BikeIterator(dock, dockSize);
     }
 
 
