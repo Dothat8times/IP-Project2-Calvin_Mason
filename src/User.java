@@ -7,6 +7,7 @@ public class User {
         this.name = name;
         this.balance = balance;
         riding = false;
+        numTrips = 0;
     }
 
     public String getName() {
