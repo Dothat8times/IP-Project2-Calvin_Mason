@@ -1,17 +1,14 @@
 public class BikeIterator {
     private Bike[] bikes;
     private int nextBike;
-    private int numBikes;
-    public BikeIterator(Bike[] bikes) {
+    public BikeIterator(Bike[] bikes, int bikeSize) {
         this.bikes = bikes;
-        nextBike = 0;
-        numBikes = bikes.length;
-
+        nextBike = bikeSize-1;
     }
     public boolean hasNext() {
-        return nextBike < numBikes;
+        return nextBike >= 0;
     }
     public Bike next() {
-        return bikes[nextBike++];
+        return bikes[nextBike--];
     }
 }
