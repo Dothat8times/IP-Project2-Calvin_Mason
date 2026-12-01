@@ -408,4 +408,24 @@ public class TransportSystem {
     public BikeIterator getBikeIterator(String stationName){
         return stations[stationIndex(stationName)].getBikeIterator();
     }
+
+    /**
+     * Adds the amount to the User with the name userName's balance
+     * @param userName: String name of the User to be paid
+     * @param amount: Int value of the amount to be paid
+     * @pre userAlreadyRegistered(userName) == true && amount > 0
+     */
+    public void payUserAmount(String userName, int amount){
+        users[userIndex(userName)].pay(amount);
+    }
+
+    /**
+     * Provides the balance of the User with the name userName
+     * @param userName: String name of the User
+     * @return Int value of the User's balance
+     * @pre userAlreadyRegistered(userName) == true
+     */
+    public int getUserBalance(String userName){
+        return users[userIndex(userName)].getBalance();
+    }
 }

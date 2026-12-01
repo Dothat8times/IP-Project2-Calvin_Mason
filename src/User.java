@@ -47,4 +47,13 @@ public class User {
         balance -= tripCost;
 
     }
+
+    /**
+     * Adds the given amount to the User's balance
+     * @param amount: Int value to be added
+     * @pre amount > 0
+     */
+    public void pay(int amount){
+        balance += amount;
+    }
 }

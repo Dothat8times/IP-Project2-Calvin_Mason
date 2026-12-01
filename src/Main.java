@@ -41,7 +41,7 @@ public class Main {
     private static final String STATION_HAS_NO_BIKES = "Station %s has no bikes.%n";
     private static final String STATION_REPLY = "%s: %d/%d docks occupied.%n";
     private static final String BIKE_LIST_FORMAT = "%s, %d:%%.%n";
-    private static final String INVALID_AMOUNT = "Invalid amount %f euros.%n";
+    private static final String INVALID_AMOUNT = "Invalid amount %2f euros.%n";
     private static final String PAY_REPLY = "%s has a balance of %f euros.%n";
     private static final String NO_TRIPS_REGISTERED = "No trips registered.%n";
     private static final String TOP_REPLY = "%s, %d, $d minutes.%n";
@@ -234,6 +234,30 @@ public class Main {
                 Bike tempBike = it.next();
                 System.out.printf(BIKE_LIST_FORMAT,tempBike.getId(),tempBike.getBattery());
             }
+        }
+    }
+
+    /**
+     * Reads in the name of the User account to add money to and the value of money to
+     * be added. Prints out the appropriate error messages if the User does not exist
+     * or if the amount to be paid is invalid.
+     * If all conditions are met, the balance is added to the account.
+     * @param in: Open and non-null Scanner
+     * @param tSystem: non-null tSystem
+     */
+    private static void runPayCommand(Scanner in, TransportSystem tSystem){
+        String userName = in.next();
+        int amountPaid = in.nextInt();
+        if(!tSystem.userAlreadyExists(userName)){
+            System.out.printf(USER_NOT_REGISTERED, userName);
+        }
+        else if(amountPaid <= 0){
+            System.out.printf(INVALID_AMOUNT,centsToEuros(amountPaid));
+        }
+        else {//preconditions for payUserAmount are met
+            tSystem.payUserAmount(userName,amountPaid);
+            int newBalance = tSystem.getUserBalance(userName);
+            System.out.printf(PAY_REPLY,userName,centsToEuros(newBalance));
         }
     }
 
