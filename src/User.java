@@ -43,4 +43,10 @@ public class User {
     public void stopRiding() {
         riding = false;
     }
+    public int getNumTrips() {
+        return numTrips;
+    }
+    public void addTrip() {
+        numTrips++;
+    }
 }
