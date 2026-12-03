@@ -28,6 +28,12 @@ public class User {
     public int getNumTrips() {
         return numTrips;
     }
+    public boolean hasTrips(){
+        return numTrips > 0;
+    }
+    public boolean hasMoreTrips(int amount){
+        return numTrips > amount;
+    }
     public void addTrip() {
         numTrips++;
     }
@@ -47,13 +53,23 @@ public class User {
         balance -= tripCost;
 
     }
-
     /**
      * Adds the given amount to the User's balance
      * @param amount: Int value to be added
      * @pre amount > 0
      */
-    public void pay(int amount){
+    public void increaseBalance(int amount){
         balance += amount;
     }
+
+    /**
+     * Compares two users to each other based on the following criteria:
+     * First the User with the highest
+     * @param compareUser
+     * @return
+     */
+    public int compareTo(User compareUser){
+
+    }
+
 }

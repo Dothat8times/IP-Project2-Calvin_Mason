@@ -415,8 +415,8 @@ public class TransportSystem {
      * @param amount: Int value of the amount to be paid
      * @pre userAlreadyRegistered(userName) == true && amount > 0
      */
-    public void payUserAmount(String userName, int amount){
-        users[userIndex(userName)].pay(amount);
+    public void addBalanceToUser(String userName, int amount){
+        users[userIndex(userName)].increaseBalance(amount);
     }
 
     /**
@@ -427,5 +427,34 @@ public class TransportSystem {
      */
     public int getUserBalance(String userName){
         return users[userIndex(userName)].getBalance();
+    }
+
+    /**
+     * Checks the array of Users to see if any have completed at least one trip
+     * @return True if a trip has been completed, False otherwise
+     */
+    public boolean hasTrips(){
+        boolean found = false;
+        int i = 0;
+        while(!found && i<usersSize){
+            if(users[i].hasTrips()){
+                found = true;
+            }
+        }
+        return found;
+    }
+    /**
+     * Searches the array of Users to find the highest amount of completed trips
+     * @return The highest total trips completed out of all Users
+     * @pre hasTrips() == true
+     */
+    private int mostTripsInSystem(){
+        int highest = users[0].getNumTrips();
+        for(int i = 1; i < usersSize; i++){
+            if(users[i].hasMoreTrips(highest)){
+                highest = users[i].getNumTrips();
+            }
+        }
+        return highest;
     }
 }
