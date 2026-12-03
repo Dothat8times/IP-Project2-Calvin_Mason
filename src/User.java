@@ -30,6 +30,33 @@ public class User {
     public int getNumTrips() {
         return numTrips;
     }
+
+    /**
+     * Checks if the User has any registered trips
+     * @return True if there are trips registered
+     */
+    public boolean hasTrips(){
+        return numTrips > 0;
+    }
+
+    /**
+     * Checks if this User has more trips than the argument
+     * @param amount: Int amount of trips to compare
+     * @return True if this User has more trips than the provided amount
+     */
+    public boolean hasMoreTrips(int amount){
+        return numTrips > amount;
+    }
+
+    /**
+     * Checks if this User has the amount of trips in the argument
+     * @param amount: Int amount of trips to compare
+     * @return True if this User has exactly the designated amount
+     * of trips
+     */
+    public boolean hasAmountTrips(int amount){
+        return numTrips == amount;
+    }
     public void addTrip() {
         numTrips++;
     }
@@ -52,4 +79,39 @@ public class User {
     public void addTripDuration(int tripDuration) {
         timeSpentRiding += tripDuration;
     }
+    /**
+     * Adds the given amount to the User's balance
+     * @param amount: Int value to be added
+     * @pre amount > 0
+     */
+    public void increaseBalance(int amount){
+        balance += amount;
+    }
+
+    /**
+     * Compares two users to each other based on the following criteria:
+     * First the User with the highest timeSpentRiding is "Larger"
+     * If they share the same timeSpentRiding then the User with the name
+     * that is first Alphanumerically is "Larger"
+     * @param compareUser: the User to be compared to this
+     * @return If this is "Larger" than compareUser, return integer > 0
+     * If this is "Smaller",
+     */
+    public int compareTo(User compareUser){
+        if(timeSpentRiding == compareUser.getTimeSpentRiding()){
+            return compareUser.getName().compareTo(name);
+        }
+        else{
+            return timeSpentRiding - compareUser.getTimeSpentRiding();
+        }
+    }
+
+    /**
+     * Provides the time the User has spent riding
+     * @return Int value of the time spent riding in minutes
+     */
+    public int getTimeSpentRiding(){
+        return timeSpentRiding;
+    }
+
 }
