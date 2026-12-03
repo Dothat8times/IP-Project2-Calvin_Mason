@@ -44,6 +44,7 @@ public class Main {
     private static final String PAY_REPLY = "%s has a balance of %f euros.%n";
     private static final String NO_TRIPS_REGISTERED = "No trips registered.%n";
     private static final String TOP_REPLY = "%s, %d, $d minutes.%n";
+    private static final double CENTS_IN_EURO = 100.00;
 
     /**
      * Reads in the desired bikeName and attempts to add it to the desired stationName.
@@ -95,27 +96,6 @@ public class Main {
             System.out.printf(INSTALL_REPLY,stationName,stationCapacity);
         }
     }
-    /**
-     * Runs the command interpreter for the program. Will continue to accept commands
-     * until the user calls the 'exit' command. (Commands are case-sensitive)
-     * @param in open and non-null scanner.
-     */
-    private static void runCommandInterpreter(Scanner in, TransportSystem transportSystem){
-        String command = in.next();
-        do{
-            switch (command) {
-                case (REGISTER_CMD) -> runRegisterCommand(in, transportSystem);
-                case (INSTALL_CMD) -> runInstallCommand(in, transportSystem);
-                case (ADD_CMD) -> runAddCommand(in,transportSystem);
-                case (PICKUP_CMD) -> runPickupCommand(in, transportSystem);
-                case (RETURN_CMD) -> runReturnCommand(in, transportSystem);
-                default -> runInvalidCommand();
-            }
-            in.nextLine();
-            command = in.next();
-        }while(!command.equals(EXIT_CMD));
-        System.out.printf(EXIT_REPLY);
-    }
 
     /**
      * Called when the user inputs an invalid command to the command interpreter.
@@ -124,6 +104,17 @@ public class Main {
      */
     private static void runInvalidCommand(){
         System.out.printf(INVALID_CMD_REPLY);
+    }
+
+    /**
+     * Formats the balance getting printed to the user from an int representing cents to a double representing euros
+     * @param cents not null
+     * @return double representing euros
+     */
+
+    private static double centsToEuros(int cents) {
+        return cents / CENTS_IN_EURO;
+
     }
 
 
@@ -142,13 +133,9 @@ public class Main {
             System.out.printf(USER_ALREADY_REGISTERED, username);
         } else {
             transportSystem.addUser(username, balance);
-            System.out.printf(REGISTER_REPLY, username, Math.max(0.00, centsToEuros(transportSystem.getUserBalance(username))));
+            System.out.printf(REGISTER_REPLY, username, Math.max(0.00,
+                    centsToEuros(transportSystem.getUserBalance(username))));
         }
-    }
-
-    private static double centsToEuros(int cents) {
-        return cents / 100.00;
-
     }
 
     /**
@@ -182,6 +169,12 @@ public class Main {
         }
 
     }
+
+    /**
+     * Executes the Return Command which returns a bike to the selected station
+     * @param in not null and open
+     * @param transportSystem not null
+     */
     private static void runReturnCommand(Scanner in, TransportSystem transportSystem) {
         String username = in.next();
         String station = in.next();
@@ -203,6 +196,27 @@ public class Main {
             System.out.printf(RETURN_REPLY, centsToEuros(transportSystem.getLastTripCost()));
         }
 
+    }
+    /**
+     * Runs the command interpreter for the program. Will continue to accept commands
+     * until the user calls the 'exit' command. (Commands are case-sensitive)
+     * @param in open and non-null scanner.
+     */
+    private static void runCommandInterpreter(Scanner in, TransportSystem transportSystem){
+        String command = in.next();
+        do{
+            switch (command) {
+                case (REGISTER_CMD) -> runRegisterCommand(in, transportSystem);
+                case (INSTALL_CMD) -> runInstallCommand(in, transportSystem);
+                case (ADD_CMD) -> runAddCommand(in,transportSystem);
+                case (PICKUP_CMD) -> runPickupCommand(in, transportSystem);
+                case (RETURN_CMD) -> runReturnCommand(in, transportSystem);
+                default -> runInvalidCommand();
+            }
+            in.nextLine();
+            command = in.next();
+        }while(!command.equals(EXIT_CMD));
+        System.out.printf(EXIT_REPLY);
     }
 
     public static void main(String[] args){
