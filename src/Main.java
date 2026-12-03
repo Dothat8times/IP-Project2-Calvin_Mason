@@ -19,8 +19,8 @@ public class Main {
     private static final String STATION_CMD = "station";
     private static final String PAY_CMD = "pay";
     private static final String TOP_CMD = "top";
-    private static final String INVALID_CMD_REPLY = "Invalid command.%n";
-    private static final String EXIT_REPLY = "Application exited.%n";
+    private static final String INVALID_CMD_REPLY = "Invalid command.\n";
+    private static final String EXIT_REPLY = "Application exited.\n";
     private static final String STATION_ALREADY_EXISTS = "Station %s already exists.%n";
     private static final String INVALID_CAPACITY = "Station %s cannot be created with %d docking stations.%n";
     private static final String INSTALL_REPLY = "Station %s is available with %d docking stations.%n";
@@ -45,6 +45,12 @@ public class Main {
     private static final String NO_TRIPS_REGISTERED = "No trips registered.%n";
     private static final String TOP_REPLY = "%s, %d, $d minutes.%n";
     private static final double CENTS_IN_EURO = 100.00;
+    private static final String STATION_REPLY = "%s: %d/%d docks occupied.%n";
+    private static final String BIKE_LIST_FORMAT = "%s, %d%%.%n";
+    private static final String INVALID_AMOUNT = "Invalid amount %.2f euros.%n";
+    private static final String PAY_REPLY = "%s has a balance of %.2f euros.%n";
+    private static final String NO_TRIPS_REGISTERED = "No trips registered.\n";
+    private static final String TOP_REPLY_FORMAT = "%s, %d, %d minutes.%n";
 
     /**
      * Reads in the desired bikeName and attempts to add it to the desired stationName.
@@ -96,6 +102,30 @@ public class Main {
             System.out.printf(INSTALL_REPLY,stationName,stationCapacity);
         }
     }
+    /**
+     * Runs the command interpreter for the program. Will continue to accept commands
+     * until the user calls the 'exit' command. (Commands are case-sensitive)
+     * @param in open and non-null scanner.
+     */
+    private static void runCommandInterpreter(Scanner in, TransportSystem transportSystem){
+        String command = in.next();
+        do{
+            switch (command) {
+                case (REGISTER_CMD) -> runRegisterCommand(in, transportSystem);
+                case (INSTALL_CMD) -> runInstallCommand(in, transportSystem);
+                case (ADD_CMD) -> runAddCommand(in,transportSystem);
+                case (PICKUP_CMD) -> runPickupCommand(in, transportSystem);
+                case (RETURN_CMD) -> runReturnCommand(in, transportSystem);
+                case (STATION_CMD) -> runStationCommand(in, transportSystem);
+                case (TOP_CMD) -> runTopCommand(transportSystem);
+                case (PAY_CMD) -> runPayCommand(in,transportSystem);
+                default -> runInvalidCommand();
+            }
+            in.nextLine();
+            command = in.next();
+        }while(!command.equals(EXIT_CMD));
+        System.out.print(EXIT_REPLY);
+    }
 
     /**
      * Called when the user inputs an invalid command to the command interpreter.
@@ -103,7 +133,7 @@ public class Main {
      * program.
      */
     private static void runInvalidCommand(){
-        System.out.printf(INVALID_CMD_REPLY);
+        System.out.print(INVALID_CMD_REPLY);
     }
 
     /**
@@ -217,6 +247,81 @@ public class Main {
             command = in.next();
         }while(!command.equals(EXIT_CMD));
         System.out.printf(EXIT_REPLY);
+     * Reads in the name of Station the user wants to check. Prints out the appropriate
+     * error messages if the user attempts to check a Station that doesn't exist or a
+     * Station that is empty.
+     * If all conditions are met, the Station's capacity and amount of Bikes docked are
+     * shown and each Bike docked is listed with their name and battery %.
+     * @param in: Open and non-null Scanner
+     * @param tSystem: non-null TransportSystem
+     */
+    private static void runStationCommand(Scanner in, TransportSystem tSystem){
+        String stationName = in.next();
+        int givenTime = in.nextInt();
+        if(!tSystem.hasStation(stationName)){
+            System.out.printf(STATION_NOT_FOUND, stationName);
+        }
+        else if(tSystem.stationIsEmpty(stationName)){
+            System.out.printf(STATION_HAS_NO_BIKES, stationName);
+        }
+        else{//preconditions for getStationDockedAmount and getBikeIterator met
+            tSystem.updateTime(givenTime);
+            int capacity = tSystem.getStationCapacity(stationName);
+            int dockedAmount = tSystem.getStationDockedAmount(stationName);
+            BikeIterator it = tSystem.getBikeIterator(stationName);
+            System.out.printf(STATION_REPLY,stationName,dockedAmount,capacity);
+            while(it.hasNext()){
+                Bike tempBike = it.next();
+                System.out.printf(BIKE_LIST_FORMAT,tempBike.getId(),tempBike.getBattery());
+            }
+        }
+    }
+
+    /**
+     * Reads in the name of the User account to add money to and the value of money to
+     * be added. Prints out the appropriate error messages if the User does not exist
+     * or if the amount to be paid is invalid.
+     * If all conditions are met, the balance is added to the account.
+     * @param in: Open and non-null Scanner
+     * @param tSystem: non-null TransportSystem
+     */
+    private static void runPayCommand(Scanner in, TransportSystem tSystem){
+        String userName = in.next();
+        int amountPaid = in.nextInt();
+        if(!tSystem.userAlreadyExists(userName)){
+            System.out.printf(USER_NOT_REGISTERED, userName);
+        }
+        else if(amountPaid <= 0){
+            System.out.printf(INVALID_AMOUNT,centsToEuros(amountPaid));
+        }
+        else {//preconditions for payUserAmount are met
+            tSystem.addBalanceToUser(userName,amountPaid);
+            int newBalance = tSystem.getUserBalance(userName);
+            System.out.printf(PAY_REPLY,userName,centsToEuros(newBalance));
+        }
+    }
+
+    /**
+     * Displays all users in the system that have the most amount of trips. Users
+     * are listed first by total minutes spent riding, then in alphabetical order
+     * if there is a tie.
+     * If no trips are registered, displays the appropriate error message.
+     * @param tSystem: non-null TransportSystem
+     */
+    private static void runTopCommand(TransportSystem tSystem){
+        if(tSystem.hasTripsInSystem()){
+            UserIterator it = tSystem.getUserIterator();
+            while(it.hasNext()){
+                User tempUser = it.next();
+                int trips = tempUser.getNumTrips();
+                int minutes = tempUser.getTimeSpentRiding();
+                String name = tempUser.getName();
+                System.out.printf(TOP_REPLY_FORMAT,name,trips,minutes);
+            }
+        }
+        else{
+            System.out.print(NO_TRIPS_REGISTERED);
+        }
     }
 
     public static void main(String[] args){

@@ -399,9 +399,204 @@ public class TransportSystem {
         return lastTripCost;
     }
 
-    public int getUserBalance(String username) {
-        return users[userIndex(username)].getBalance();
+    /**
+     * Checks a specific Stations in stations to see if it is full
+     * @param stationName: String of the Station's name to be checked
+     * @return True if the Station is empty, False otherwise.
+     * @pre hasStation(stationName) == true (same precondition as stationIndex)
+     */
+    public boolean stationIsEmpty(String stationName){
+        return stations[stationIndex(stationName)].isEmpty();
     }
 
+    /**
+     * Updates the system with a new given time
+     * @param newTime: Int value of the new time
+     * @pre newTime >= 0 and newTime >= lastRegisteredTime
+     */
+    public void updateTime(int newTime){
+        updateDockedBikesBattery(newTime);
+        lastRegisteredTime = newTime;
+    }
 
+    /**
+     * Provides the capacity of the stationName Station
+     * @param stationName: String name of the desired Station
+     * @return Int value of the max capacity of the Station
+     * @pre hasStation(stationName) == true
+     */
+    public int getStationCapacity(String stationName){
+        return stations[stationIndex(stationName)].getCapacity();
+    }
+
+    /**
+     * Provides the amount of Bikes docked at the stationName Station
+     * @param stationName: String name of the desired Station
+     * @return Int value of the amount of Bikes docked at the Station
+     * @pre hasStation(stationName) == true && stationIsEmpty(stationName) == false.
+     */
+    public int getStationDockedAmount(String stationName){
+        return stations[stationIndex(stationName)].getDockSize();
+    }
+
+    /**
+     * Provides a BikeIterator for a given Station (used to display all bikes
+     * at the station).
+     * @param stationName: String name of the desired Station
+     * @return BikeIterator for the array of Bikes at the Station
+     * @pre hasStation(stationName) == true && stationIsEmpty(stationName) == false.
+     */
+    public BikeIterator getBikeIterator(String stationName){
+        return stations[stationIndex(stationName)].getBikeIterator();
+    }
+
+    /**
+     * Adds the amount to the User with the name userName's balance
+     * @param userName: String name of the User to be paid
+     * @param amount: Int value of the amount to be paid
+     * @pre userAlreadyRegistered(userName) == true && amount > 0
+     */
+    public void addBalanceToUser(String userName, int amount){
+        users[userIndex(userName)].increaseBalance(amount);
+    }
+
+    /**
+     * Provides the balance of the User with the name userName
+     * @param userName: String name of the User
+     * @return Int value of the User's balance
+     * @pre userAlreadyRegistered(userName) == true
+     */
+    public int getUserBalance(String userName){
+        return users[userIndex(userName)].getBalance();
+    }
+
+    /**
+     * Checks the array of Users to see if any have completed at least one trip
+     * @return True if a trip has been completed, False otherwise
+     */
+    public boolean hasTripsInSystem(){
+        boolean found = false;
+        int i = 0;
+        while(!found && i<usersSize){
+            if(users[i].hasTrips()){
+                found = true;
+            }
+            i++;
+        }
+        return found;
+    }
+    /**
+     * Searches the array of Users to find the highest amount of completed trips
+     * @return The highest total trips completed out of all Users
+     * @pre hasTrips() == true
+     */
+    private int mostTripsInSystem(){
+        int highest = users[0].getNumTrips();
+        for(int i = 1; i < usersSize; i++){
+            if(users[i].hasMoreTrips(highest)){
+                highest = users[i].getNumTrips();
+            }
+        }
+        return highest;
+    }
+
+    /**
+     * Searches through the array of Users and returns an array of Users
+     * exclusively with the amount of trips designated
+     * @param trips: Int amount of trips for Users to have
+     * @return An Array of all Users in the System that have the same amount
+     * of trips
+     * @pre trips > 0
+     */
+    private User[] getUsersWithTrips(int trips){
+        User[] topArray = new User[amountUsersWithTrips(trips)];
+        int size = 0;
+        for(int i = 0; i < usersSize; i++){
+            if(users[i].hasAmountTrips(trips)){
+                topArray[size] = users[i];
+                size++;
+            }
+        }
+        return topArray;
+    }
+
+    /**
+     * Searches the array of Users and finds how many have a specific
+     * amount of trips registered
+     * @param trips: Int amount of trips for Users to have
+     * @return The total amount of Users that share the designated amount
+     * of trips
+     * @pre none
+     */
+    private int amountUsersWithTrips(int trips){
+        int count = 0;
+        for(int i = 0; i < usersSize; i++){
+            if(users[i].hasAmountTrips(trips)){
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /**
+     * Searches the given array within the given bounds to find the index of
+     * the User with the "Smallest" value.
+     * @param inArray: Array of Users to be searched
+     * @param start: Starting index for the search
+     * @param end: Ending index for the search
+     * @return Int index of the smallest User within the bounds
+     * @pre start >= 0 && end < inArray.length && end > start
+     */
+    private int smallestUserIndex(User[] inArray, int start,int end){
+        User smallestUser = inArray[start];
+        int smallestIndex = start;
+        for(int i = start+1; i < end; i++){
+            if(smallestUser.compareTo(inArray[i]) > 0){
+                smallestUser = inArray[i];
+                smallestIndex = i;
+            }
+        }
+        return smallestIndex;
+    }
+
+    /**
+     * Swaps two Users in the given array from the two given indexes
+     * @param inArray: Array of Users to swap the Users in
+     * @param first: Int index of the first User to be swapped
+     * @param second: Int index of the second User to be swapped
+     * @pre both first and second >= 0 and < inArray.length
+     */
+    private void swapUsersInArray(User[] inArray, int first, int second){
+        User tempUser = inArray[first];
+        inArray[first] = inArray[second];
+        inArray[second] = tempUser;
+    }
+
+    /**
+     * Sorts a given array of Users from smallest -> largest.
+     * For definitions of "smaller" and "larger" users, see the
+     * User compareTo method.
+     * @param argUsers: Array of Users to be sorted
+     * @pre argUsers is a non-null array of Users
+     */
+    private void sortUserArray(User[] argUsers){
+        int max = argUsers.length;
+        for(int i = 0; i < max-1; i++){
+            int smallestIndex = smallestUserIndex(argUsers,i,max);
+            swapUsersInArray(argUsers,i,smallestIndex);
+        }
+    }
+
+    /**
+     * Provides an iterator for a list of Users with the most trips in the system
+     * The array within the iterator is sorted before being passed.
+     * @return UserIterator of the Users with the most Trips
+     * @pre hasTripsInSystem() == true
+     */
+    public UserIterator getUserIterator(){
+        int mostTrips = mostTripsInSystem();
+        User[] tempArray = getUsersWithTrips(mostTrips);
+        sortUserArray(tempArray);
+        return new UserIterator(tempArray);
+    }
 }
