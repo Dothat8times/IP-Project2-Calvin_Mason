@@ -40,11 +40,11 @@ public class Main {
     private static final String RETURN_REPLY = "Cost: %f euros.%n";
     private static final String STATION_HAS_NO_BIKES = "Station %s has no bikes.%n";
     private static final String STATION_REPLY = "%s: %d/%d docks occupied.%n";
-    private static final String BIKE_LIST_FORMAT = "%s, %d:%%.%n";
+    private static final String BIKE_LIST_FORMAT = "%s, %d%%.%n";
     private static final String INVALID_AMOUNT = "Invalid amount %.2f euros.%n";
     private static final String PAY_REPLY = "%s has a balance of %.2f euros.%n";
-    private static final String NO_TRIPS_REGISTERED = "No trips registered.%n";
-    private static final String TOP_REPLY = "%s, %d, $d minutes.%n";
+    private static final String NO_TRIPS_REGISTERED = "No trips registered.\n";
+    private static final String TOP_REPLY_FORMAT = "%s, %d, %d minutes.%n";
 
     /**
      * Reads in the desired bikeName and attempts to add it to the desired stationName.
@@ -110,6 +110,9 @@ public class Main {
                 case (ADD_CMD) -> runAddCommand(in,transportSystem);
                 case (PICKUP_CMD) -> runPickupCommand(in, transportSystem);
                 case (RETURN_CMD) -> runReturnCommand(in, transportSystem);
+                case (STATION_CMD) -> runStationCommand(in, transportSystem);
+                case (TOP_CMD) -> runTopCommand(transportSystem);
+                case (PAY_CMD) -> runPayCommand(in,transportSystem);
                 default -> runInvalidCommand();
             }
             in.nextLine();
@@ -221,7 +224,7 @@ public class Main {
             System.out.printf(STATION_NOT_FOUND, stationName);
         }
         else if(tSystem.stationIsEmpty(stationName)){
-            System.out.printf(STATION_FULL, stationName);
+            System.out.printf(STATION_HAS_NO_BIKES, stationName);
         }
         else{//preconditions for getStationDockedAmount and getBikeIterator met
             tSystem.updateTime(givenTime);
@@ -242,7 +245,7 @@ public class Main {
      * or if the amount to be paid is invalid.
      * If all conditions are met, the balance is added to the account.
      * @param in: Open and non-null Scanner
-     * @param tSystem: non-null tSystem
+     * @param tSystem: non-null TransportSystem
      */
     private static void runPayCommand(Scanner in, TransportSystem tSystem){
         String userName = in.next();
@@ -257,6 +260,29 @@ public class Main {
             tSystem.addBalanceToUser(userName,amountPaid);
             int newBalance = tSystem.getUserBalance(userName);
             System.out.printf(PAY_REPLY,userName,centsToEuros(newBalance));
+        }
+    }
+
+    /**
+     * Displays all users in the system that have the most amount of trips. Users
+     * are listed first by total minutes spent riding, then in alphabetical order
+     * if there is a tie.
+     * If no trips are registered, displays the appropriate error message.
+     * @param tSystem: non-null TransportSystem
+     */
+    private static void runTopCommand(TransportSystem tSystem){
+        if(tSystem.hasTripsInSystem()){
+            UserIterator it = tSystem.getUserIterator();
+            while(it.hasNext()){
+                User tempUser = it.next();
+                int trips = tempUser.getNumTrips();
+                int minutes = tempUser.getTimeSpentRiding();
+                String name = tempUser.getName();
+                System.out.printf(TOP_REPLY_FORMAT,name,trips,minutes);
+            }
+        }
+        else{
+            System.out.print(NO_TRIPS_REGISTERED);
         }
     }
 

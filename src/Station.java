@@ -203,12 +203,4 @@ public class Station {
         sortBikes();
         return new BikeIterator(dock, dockSize);
     }
-
-
-    public BikeIterator getBikeIterator(){
-        sortBikes();
-        return new BikeIterator(dock, dockSize);
-    }
-
-
 }

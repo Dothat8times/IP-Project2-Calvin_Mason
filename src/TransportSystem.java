@@ -434,13 +434,14 @@ public class TransportSystem {
      * Checks the array of Users to see if any have completed at least one trip
      * @return True if a trip has been completed, False otherwise
      */
-    public boolean hasTrips(){
+    public boolean hasTripsInSystem(){
         boolean found = false;
         int i = 0;
         while(!found && i<usersSize){
             if(users[i].hasTrips()){
                 found = true;
             }
+            i++;
         }
         return found;
     }
@@ -457,5 +458,105 @@ public class TransportSystem {
             }
         }
         return highest;
+    }
+
+    /**
+     * Searches through the array of Users and returns an array of Users
+     * exclusively with the amount of trips designated
+     * @param trips: Int amount of trips for Users to have
+     * @return An Array of all Users in the System that have the same amount
+     * of trips
+     * @pre trips > 0
+     */
+    private User[] getUsersWithTrips(int trips){
+        User[] topArray = new User[amountUsersWithTrips(trips)];
+        int size = 0;
+        for(int i = 0; i < usersSize; i++){
+            if(users[i].hasAmountTrips(trips)){
+                topArray[size] = users[i];
+                size++;
+            }
+        }
+        return topArray;
+    }
+
+    /**
+     * Searches the array of Users and finds how many have a specific
+     * amount of trips registered
+     * @param trips: Int amount of trips for Users to have
+     * @return The total amount of Users that share the designated amount
+     * of trips
+     * @pre none
+     */
+    private int amountUsersWithTrips(int trips){
+        int count = 0;
+        for(int i = 0; i < usersSize; i++){
+            if(users[i].hasAmountTrips(trips)){
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /**
+     * Searches the given array within the given bounds to find the index of
+     * the User with the "Smallest" value.
+     * @param inArray: Array of Users to be searched
+     * @param start: Starting index for the search
+     * @param end: Ending index for the search
+     * @return Int index of the smallest User within the bounds
+     * @pre start >= 0 && end < inArray.length && end > start
+     */
+    private int smallestUserIndex(User[] inArray, int start,int end){
+        User smallestUser = inArray[start];
+        int smallestIndex = start;
+        for(int i = start+1; i < end; i++){
+            if(smallestUser.compareTo(inArray[i]) > 0){
+                smallestUser = inArray[i];
+                smallestIndex = i;
+            }
+        }
+        return smallestIndex;
+    }
+
+    /**
+     * Swaps two Users in the given array from the two given indexes
+     * @param inArray: Array of Users to swap the Users in
+     * @param first: Int index of the first User to be swapped
+     * @param second: Int index of the second User to be swapped
+     * @pre both first and second >= 0 and < inArray.length
+     */
+    private void swapUsersInArray(User[] inArray, int first, int second){
+        User tempUser = inArray[first];
+        inArray[first] = inArray[second];
+        inArray[second] = tempUser;
+    }
+
+    /**
+     * Sorts a given array of Users from smallest -> largest.
+     * For definitions of "smaller" and "larger" users, see the
+     * User compareTo method.
+     * @param argUsers: Array of Users to be sorted
+     * @pre argUsers is a non-null array of Users
+     */
+    private void sortUserArray(User[] argUsers){
+        int max = argUsers.length;
+        for(int i = 0; i < max-1; i++){
+            int smallestIndex = smallestUserIndex(argUsers,i,max);
+            swapUsersInArray(argUsers,i,smallestIndex);
+        }
+    }
+
+    /**
+     * Provides an iterator for a list of Users with the most trips in the system
+     * The array within the iterator is sorted before being passed.
+     * @return UserIterator of the Users with the most Trips
+     * @pre hasTripsInSystem() == true
+     */
+    public UserIterator getUserIterator(){
+        int mostTrips = mostTripsInSystem();
+        User[] tempArray = getUsersWithTrips(mostTrips);
+        sortUserArray(tempArray);
+        return new UserIterator(tempArray);
     }
 }
