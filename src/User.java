@@ -4,6 +4,7 @@ public class User {
     private int balance;
     private boolean riding;
     private int numTrips;
+    private int timeSpentRiding;
     public User(String name, int balance) {
         this.name = name;
         this.balance = balance;
@@ -12,6 +13,7 @@ public class User {
         }
         riding = false;
         numTrips = 0;
+        timeSpentRiding = 0;
     }
 
     public String getName() {
@@ -52,6 +54,9 @@ public class User {
     public void payForTrip(int tripCost) {
         balance -= tripCost;
 
+    }
+    public void addTripDuration(int tripDuration) {
+        timeSpentRiding += tripDuration;
     }
     /**
      * Adds the given amount to the User's balance

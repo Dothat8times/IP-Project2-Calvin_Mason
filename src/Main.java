@@ -29,7 +29,7 @@ public class Main {
     private static final String NO_DOCK_AVAILABLE = "Station %s does not have available docks.%n";
     private static final String ADD_REPLY = "Station %s now has bike %s in one of its docking stations.%n";
     private static final String USER_ALREADY_REGISTERED = "User %s already registered.%n";
-    private static final String REGISTER_REPLY = "User %s successfully registered with balance %2f euros.%n";
+    private static final String REGISTER_REPLY = "User %s successfully registered with balance %.2f euros.%n";
     private static final String USER_NOT_REGISTERED = "User %s not registered.%n";
     private static final String USER_ALREADY_RIDING = "User %s already riding.%n";
     private static final String INSUFFICIENT_BALANCE = "Insufficient balance.%n";
@@ -143,7 +143,7 @@ public class Main {
             System.out.printf(USER_ALREADY_REGISTERED, username);
         } else {
             transportSystem.addUser(username, balance);
-            System.out.printf(REGISTER_REPLY, username, centsToEuros(balance));
+            System.out.printf(REGISTER_REPLY, username, Math.max(0.00, centsToEuros(transportSystem.getUserBalance(username))));
         }
     }
 

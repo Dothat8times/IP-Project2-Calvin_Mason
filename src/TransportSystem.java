@@ -336,6 +336,7 @@ public class TransportSystem {
         updateDockedBikesBattery(timestamp);
         Bike bikeGettingReturned = ridingBikes[getReturningBikeRidingIndex(username)];
         int tripDuration = timestamp - bikeGettingReturned.getTimeOfPickup();
+        users[userIdx].addTripDuration(tripDuration);
         bikeGettingReturned.updateBattery(tripDuration);
         int tripCost = calculateTripCost(tripDuration);
         users[userIdx].payForTrip(tripCost);
