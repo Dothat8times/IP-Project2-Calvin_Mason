@@ -39,6 +39,12 @@ public class Main {
     private static final String STATION_FULL = "Station %s is full.%n";
     private static final String RETURN_REPLY = "Cost: %f euros.%n";
     private static final String STATION_HAS_NO_BIKES = "Station %s has no bikes.%n";
+    private static final String STATION_REPLY = "%s: %d/%d docks occupied.\n %d, %d%%.\n %d, %d%%.%n";
+    private static final String INVALID_AMOUNT = "Invalid amount %f euros.%n";
+    private static final String PAY_REPLY = "%s has a balance of %f euros.%n";
+    private static final String NO_TRIPS_REGISTERED = "No trips registered.%n";
+    private static final String TOP_REPLY = "%s, %d, $d minutes.%n";
+    private static final double CENTS_IN_EURO = 100.00;
     private static final String STATION_REPLY = "%s: %d/%d docks occupied.%n";
     private static final String BIKE_LIST_FORMAT = "%s, %d%%.%n";
     private static final String INVALID_AMOUNT = "Invalid amount %.2f euros.%n";
@@ -130,6 +136,17 @@ public class Main {
         System.out.print(INVALID_CMD_REPLY);
     }
 
+    /**
+     * Formats the balance getting printed to the user from an int representing cents to a double representing euros
+     * @param cents not null
+     * @return double representing euros
+     */
+
+    private static double centsToEuros(int cents) {
+        return cents / CENTS_IN_EURO;
+
+    }
+
 
     /**
      * Called when the user inputs the register command, a username and a balance.
@@ -146,13 +163,9 @@ public class Main {
             System.out.printf(USER_ALREADY_REGISTERED, username);
         } else {
             transportSystem.addUser(username, balance);
-            System.out.printf(REGISTER_REPLY, username, Math.max(0.00, centsToEuros(transportSystem.getUserBalance(username))));
+            System.out.printf(REGISTER_REPLY, username, Math.max(0.00,
+                    centsToEuros(transportSystem.getUserBalance(username))));
         }
-    }
-
-    private static double centsToEuros(int cents) {
-        return cents / 100.00;
-
     }
 
     /**
@@ -186,6 +199,12 @@ public class Main {
         }
 
     }
+
+    /**
+     * Executes the Return Command which returns a bike to the selected station
+     * @param in not null and open
+     * @param transportSystem not null
+     */
     private static void runReturnCommand(Scanner in, TransportSystem transportSystem) {
         String username = in.next();
         String station = in.next();
@@ -209,6 +228,25 @@ public class Main {
 
     }
     /**
+     * Runs the command interpreter for the program. Will continue to accept commands
+     * until the user calls the 'exit' command. (Commands are case-sensitive)
+     * @param in open and non-null scanner.
+     */
+    private static void runCommandInterpreter(Scanner in, TransportSystem transportSystem){
+        String command = in.next();
+        do{
+            switch (command) {
+                case (REGISTER_CMD) -> runRegisterCommand(in, transportSystem);
+                case (INSTALL_CMD) -> runInstallCommand(in, transportSystem);
+                case (ADD_CMD) -> runAddCommand(in,transportSystem);
+                case (PICKUP_CMD) -> runPickupCommand(in, transportSystem);
+                case (RETURN_CMD) -> runReturnCommand(in, transportSystem);
+                default -> runInvalidCommand();
+            }
+            in.nextLine();
+            command = in.next();
+        }while(!command.equals(EXIT_CMD));
+        System.out.printf(EXIT_REPLY);
      * Reads in the name of Station the user wants to check. Prints out the appropriate
      * error messages if the user attempts to check a Station that doesn't exist or a
      * Station that is empty.

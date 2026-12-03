@@ -17,20 +17,6 @@ public class Station {
         dock = new Bike[capacity];
         dockSize = 0;
     }
-
-    /**
-     * Sorts the dock array of Bikes from smallest -> largest
-     * (for definition of "smaller" and "larger" Bikes
-     * see the Bike compareTo method)
-     * @pre none
-     */
-    private void sortBikes(){
-        for(int i = 0; i < dockSize-1; i++){
-            int smallestIndex = findSmallestIndex(i,dockSize);
-            swapBikes(i,smallestIndex);
-        }
-    }
-
     /**
      * Finds the index of the smallest Bike in the dock array from positions start -> end
      * @param start: starting position in array (inclusive)
@@ -49,7 +35,6 @@ public class Station {
         }
         return smallestIndex;
     }
-
     /**
      * Swaps two Bikes in the dock array at positions firstIndex and secondIndex
      * @param firstIndex: index of one of the Bikes to swap
@@ -61,6 +46,20 @@ public class Station {
         dock[firstIndex] = dock[secondIndex];
         dock[secondIndex] = tempBike;
     }
+
+    /**
+     * Sorts the dock array of Bikes from smallest -> largest
+     * (for definition of "smaller" and "larger" Bikes
+     * see the Bike compareTo method)
+     * @pre none
+     */
+    private void sortBikes(){
+        for(int i = 0; i < dockSize-1; i++){
+            int smallestIndex = findSmallestIndex(i,dockSize);
+            swapBikes(i,smallestIndex);
+        }
+    }
+
 
     /**
      * Checks all currently docked Bikes to see if any match the ID provided
@@ -182,6 +181,11 @@ public class Station {
             dock = newDock;
         }
     }
+
+    /**
+     * called when a bike is getting returned and grows the dock array and subsequently re sorts the dock
+     * @param bike not null
+     */
     public void returnBike(Bike bike) {
         if(dockSize == 0) {
             dock = new Bike[++dockSize];

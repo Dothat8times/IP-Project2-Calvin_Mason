@@ -19,6 +19,21 @@ public class TransportSystem {
     private int ridingSize;
     private int lastTripCost;
 
+    /**
+     * A TransportSystem manages Users, Stations, and the Bikes within those Stations.
+     * At default, there are no Stations, Users or Bikes and Time is 0.
+     */
+    public TransportSystem(){
+        stations = new Station[DEFAULT_CAPACITY];
+        stationsSize = 0;
+        users = new User[DEFAULT_CAPACITY];
+        usersSize = 0;
+        lastRegisteredTime = 0;
+        ridingBikes = new Bike[DEFAULT_CAPACITY];
+        ridingSize = 0;
+        lastTripCost = 0;
+    }
+
 
     /**
      * Retrieves the index of a station with the matching name provided
@@ -147,20 +162,6 @@ public class TransportSystem {
         stations[stationIndex(stationName)].addBike(bikeId);
     }
 
-    /**
-     * A TransportSystem manages Users, Stations, and the Bikes within those Stations.
-     * At default, there are no Stations, Users or Bikes and Time is 0.
-     */
-    public TransportSystem(){
-        stations = new Station[DEFAULT_CAPACITY];
-        stationsSize = 0;
-        users = new User[DEFAULT_CAPACITY];
-        usersSize = 0;
-        lastRegisteredTime = 0;
-        ridingBikes = new Bike[DEFAULT_CAPACITY];
-        ridingSize = 0;
-        lastTripCost = 0;
-    }
 
     /** Takes a string representing a username and an int representing the starting balance of a user
      * Adds the user to the list of users attribute
@@ -222,28 +223,21 @@ public class TransportSystem {
      */
     public boolean userRiding(String username) { return users[userIndex(username)].isRiding(); }
 
+    /**
+     * takes username of a user as input and returns whether they have the minumum balance to start a ride or not
+     * @param username not null, userAlreadyExists(username) = true;
+     * @return true if user has enough to start a ride, false if not
+     */
+
     public boolean hasEnoughToride(String username) { return users[userIndex(username)].enoughToRide(); }
 
-    public boolean hasRidableBike(String station) { return stations[stationIndex(station)].hasRidableBike(); }
-
-
     /**
-     * calls all the methods necessary to complete the pickup command
-     * so, making the users riding attribute true, updating the battery percentage of all the bikes in docks
-     * setting the last registered time to the current time and adding the selected bike to the riding array
-     * @param username not null and belonging to a valid user
-     * @param station not null and belonging to a valid station(hasRidableBikes = true)
-     * @param timestamp not null and >= lastregRsteredTime
+     * checks whether a station has a bike with the minimum battery percentage to start a ride
+     * @param station not null, hasStation(station) = true
+     * @return true if the station has a bike that has 20% battery
      */
-    public void pickUp(String username, String station, int timestamp) {
-        int userIdx = userIndex(username);
-        users[userIdx].startRiding();
-        updateDockedBikesBattery(timestamp);
-        lastRegisteredTime = timestamp;
-        growRidingBikes(userIdx, station, timestamp);
 
-
-    }
+    public boolean hasRidableBike(String station) { return stations[stationIndex(station)].hasRidableBike(); }
 
     /**
      * iterates through all the stations and updates the charge on all their docked bikes
@@ -261,7 +255,6 @@ public class TransportSystem {
             }
         }
     }
-
     /**
      * Handles adding a bike to the ridingBikes array and removing said bike from its dock at its station
      * attaches user to the selected bike as the rider
@@ -290,6 +283,23 @@ public class TransportSystem {
         }
         ridingSize++;
     }
+    /**
+     * calls all the methods necessary to complete the pickup command
+     * so, making the users riding attribute true, updating the battery percentage of all the bikes in docks
+     * setting the last registered time to the current time and adding the selected bike to the riding array
+     * @param username not null and belonging to a valid user
+     * @param station not null and belonging to a valid station(hasRidableBikes = true)
+     * @param timestamp not null and >= lastregRsteredTime
+     */
+    public void pickUp(String username, String station, int timestamp) {
+        int userIdx = userIndex(username);
+        users[userIdx].startRiding();
+        updateDockedBikesBattery(timestamp);
+        lastRegisteredTime = timestamp;
+        growRidingBikes(userIdx, station, timestamp);
+
+
+    }
 
     /**
      * gets bikeId for reply to successful pickUp command
@@ -300,6 +310,11 @@ public class TransportSystem {
     public String getPickUpBikeId() {
         return ridingBikes[ridingSize-1].getId();
     }
+
+    /**
+     * removes a bike from the ridingBikes array
+     * @param bike not null and in ridingBikes[]
+     */
 
     private void shrinkRidingBikes(Bike bike) {
         if (ridingSize == 1) {
@@ -317,8 +332,13 @@ public class TransportSystem {
             ridingBikes = newRiding;
             ridingSize--;
         }
-
     }
+
+    /**
+     * gets the index of a bike in the ridingBikes array that someone is returning using the username of the rider
+     * @param riderUsername not null and is currently riding a bike
+     * @return index in ridingBikes of the bike being used by riderUsername
+     */
     private int getReturningBikeRidingIndex(String riderUsername) {
         int ridingIndex = 0;
         String rider = ridingBikes[ridingIndex].getRider().getName();
@@ -328,6 +348,31 @@ public class TransportSystem {
 
         return --ridingIndex;
     }
+    /**
+     * calculates the cost of a trip given the duration of said trip
+     * @param tripDuration not null
+     * @return the cost of the trip in cents
+     */
+
+    private int calculateTripCost(int tripDuration) {
+        int cost = tripDuration / MINUTES_PER_CHUNK;
+        if(tripDuration % MINUTES_PER_CHUNK != 0) {
+            cost++;
+        }
+        return cost * 100;
+    }
+
+    /**
+     * executes all necessary action for the returning of a bike:
+     * changing the users riding attribute to false
+     * updating the batteery percentages of bikes that have been in docks this whole time
+     * adding the time of the trip to the users total time riding
+     * removing the cost of the trip from the users balance
+     * taking the bike out of the ridingBikes array and adding it to the station given
+     * @param username not null and belongs to a registered user
+     * @param station not null and belongs to existing station
+     * @param timestamp not null and is greater than or equal to lastRegisteredTime
+     */
 
     public void returnBike(String username, String station, int timestamp) {
         int userIdx = userIndex(username);
@@ -335,6 +380,7 @@ public class TransportSystem {
         users[userIdx].addTrip();
         updateDockedBikesBattery(timestamp);
         Bike bikeGettingReturned = ridingBikes[getReturningBikeRidingIndex(username)];
+        bikeGettingReturned.endRide();
         int tripDuration = timestamp - bikeGettingReturned.getTimeOfPickup();
         users[userIdx].addTripDuration(tripDuration);
         bikeGettingReturned.updateBattery(tripDuration);
@@ -348,13 +394,7 @@ public class TransportSystem {
 
     }
 
-    private int calculateTripCost(int tripDuration) {
-        int cost = tripDuration / MINUTES_PER_CHUNK;
-        if(tripDuration % MINUTES_PER_CHUNK != 0) {
-            cost++;
-        }
-        return cost * 100;
-    }
+
     public int getLastTripCost() {
         return lastTripCost;
     }

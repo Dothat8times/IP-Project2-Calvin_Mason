@@ -1,6 +1,6 @@
 /**
  * @Author Calvin Bittinger CLIP 77939
- * @Author Mason (*to be filled in*)
+ * @Author Mason Brown CLIP 76851
  * @Overview: The Bike class manages all relevant data for Bikes
  * Each Bike has its own unique id and a battery level from 0 -> 100.
  */
@@ -25,6 +25,14 @@ public class Bike {
         battery = 100;
         timeOfPickup = 0;
         inUse = false;
+        rider = null;
+    }
+    public String getId() {
+        return id;
+    }
+
+    public int getBattery() {
+        return battery;
     }
 
     /**
@@ -46,15 +54,6 @@ public class Bike {
             return this.battery - anotherBike.getBattery();
         }
     }
-
-    public int getBattery() {
-        return battery;
-    }
-
-    public String getId() {
-        return id;
-    }
-
     public boolean inUse() {
         return inUse;
     }
@@ -67,6 +66,10 @@ public class Bike {
     }
 
 
+    /**
+     * called when bike gets picked up and is used to calculate the duration of the trip when this bike gets returned
+     * @param pickupTime not null
+     */
     public void setTimeOfPickup(int pickupTime) {
         timeOfPickup = pickupTime;
     }
@@ -82,12 +85,21 @@ public class Bike {
             battery = 100;
         }
     }
+
+    /**
+     * removes the battery used on a trip from battery when bike gets returned
+     * @param durationOfTrip not null
+     */
     public void updateBattery(int durationOfTrip) {
         battery -= durationOfTrip/MINUTESPERPERCENT;
         if (battery < 0) {
             battery = 0;
         }
     }
+
+    /**
+     * called when bike gets returned to change its state to not being used
+     */
     public void endRide() {
         inUse = false;
     }
@@ -95,6 +107,11 @@ public class Bike {
     public int getTimeOfPickup() {
         return timeOfPickup;
     }
+
+    /**
+     * called when a user (user) picks up this bike and sets rider to the username of user
+     * @param user not null
+     */
 
     public void startRide(User user) {
         rider = user;
