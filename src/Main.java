@@ -27,7 +27,7 @@ public class Main {
     private static final String BIKE_ALREADY_EXISTS = "Bike %s already exists.%n";
     private static final String STATION_NOT_FOUND = "Station %s not found.%n";
     private static final String NO_DOCK_AVAILABLE = "Station %s does not have available docks.%n";
-    private static final String ADD_REPLY = "Station %s now has a bike %s in one of its docking stations.%n";
+    private static final String ADD_REPLY = "Station %s now has bike %s in one of its docking stations.%n";
     private static final String USER_ALREADY_REGISTERED = "User %s already registered.%n";
     private static final String REGISTER_REPLY = "User %s successfully registered with balance %2f euros.%n";
     private static final String USER_NOT_REGISTERED = "User %s not registered.%n";
@@ -108,6 +108,7 @@ public class Main {
                 case (INSTALL_CMD) -> runInstallCommand(in, transportSystem);
                 case (ADD_CMD) -> runAddCommand(in,transportSystem);
                 case (PICKUP_CMD) -> runPickupCommand(in, transportSystem);
+                case (RETURN_CMD) -> runReturnCommand(in, transportSystem);
                 default -> runInvalidCommand();
             }
             in.nextLine();
@@ -170,14 +171,36 @@ public class Main {
             System.out.printf(STATION_NOT_FOUND, stationName);
         }
         else if(!transportSystem.hasEnoughToride(username)) {
-            System.out.print(INSUFFICIENT_BALANCE);
+            System.out.printf(INSUFFICIENT_BALANCE);
         }
         else if (!transportSystem.hasRidableBike(stationName)) {
-            System.out.print(NO_BIKE_AVAILABLE);
+            System.out.printf(NO_BIKE_AVAILABLE);
         }
         else {
             transportSystem.pickUp(username, stationName, timestamp);
             System.out.printf(PICKUP_REPLY, transportSystem.getPickUpBikeId());
+        }
+
+    }
+    private static void runReturnCommand(Scanner in, TransportSystem transportSystem) {
+        String username = in.next();
+        String station = in.next();
+        int timestamp = in.nextInt();
+        if(!transportSystem.userAlreadyExists(username)) {
+            System.out.printf(USER_NOT_REGISTERED, username);
+        }
+        else if(!transportSystem.hasStation(station)) {
+            System.out.printf(STATION_NOT_FOUND, station);
+        }
+        else if(!transportSystem.userRiding(username)) {
+            System.out.printf(USER_NOT_RIDING, username);
+        }
+        else if(transportSystem.stationIsFull(station)) {
+            System.out.printf(STATION_FULL, station);
+        }
+        else {
+            transportSystem.returnBike(username, station, timestamp);
+            System.out.printf(RETURN_REPLY, centsToEuros(transportSystem.getLastTripCost()));
         }
 
     }

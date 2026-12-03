@@ -30,7 +30,7 @@ public class User {
     }
     public void addTrip() {
         numTrips++;
-
+    }
     /**
      * @return true if the user has enough money to pay for a bike (100)
      */
@@ -42,5 +42,9 @@ public class User {
 
     public void stopRiding() {
         riding = false;
+    }
+    public void payForTrip(int tripCost) {
+        balance -= tripCost;
+
     }
 }

@@ -111,6 +111,9 @@ public class Station {
         return name;
     }
 
+    public int getDockSize() {
+        return dockSize;
+    }
 
     /**
      * @return true if the station has a bike in its dock with at least 20% battery
@@ -132,11 +135,12 @@ public class Station {
      * if we encounter a bike with a full battery, then we know the rest are also charged.
      * I called sort at the end of this to cover the case where another bike gets fully charged and possibly
      * has an ID that should be before the one in front of it.
+     * @pre docksize > 0 (dock[i] not null)
      * @param timeInMinutes: not null and >= 0. difference in time between now and the last update
      */
     public void chargeAllBatteries(int timeInMinutes) {
         int i = 0;
-        while(dock[i].getBattery() != 100) {
+        while(dock[i].getBattery() != 100 && i<dockSize) {
             dock[i].chargeBattery(timeInMinutes);
             i++;
         }
@@ -162,6 +166,21 @@ public class Station {
             }
             dock = newDock;
         }
+    }
+    public void returnBike(Bike bike) {
+        if(dockSize == 0) {
+            dock = new Bike[++dockSize];
+            dock[0] = bike;
+        }
+        else {
+            Bike[] newDock = new Bike[dockSize+1];
+            for(int i = 0; i<dockSize; i++) {
+                newDock[i] = dock[i];
+            }
+            newDock[dockSize++] = bike;
+            sortBikes();
+        }
+
     }
 
 
