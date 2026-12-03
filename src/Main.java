@@ -261,6 +261,61 @@ public class Main {
         }
     }
 
+    /**
+     * Reads in the name of Station the user wants to check. Prints out the appropriate
+     * error messages if the user attempts to check a Station that doesn't exist or a
+     * Station that is empty.
+     * If all conditions are met, the Station's capacity and amount of Bikes docked are
+     * shown and each Bike docked is listed with their name and battery %.
+     * @param in: Open and non-null Scanner
+     * @param tSystem: non-null TransportSystem
+     */
+    private static void runStationCommand(Scanner in, TransportSystem tSystem){
+        String stationName = in.next();
+        int givenTime = in.nextInt();
+        if(!tSystem.hasStation(stationName)){
+            System.out.printf(STATION_NOT_FOUND, stationName);
+        }
+        else if(tSystem.stationIsEmpty(stationName)){
+            System.out.printf(STATION_FULL, stationName);
+        }
+        else{//preconditions for getStationDockedAmount and getBikeIterator met
+            tSystem.updateTime(givenTime);
+            int capacity = tSystem.getStationCapacity(stationName);
+            int dockedAmount = tSystem.getStationDockedAmount(stationName);
+            BikeIterator it = tSystem.getBikeIterator(stationName);
+            System.out.printf(STATION_REPLY,stationName,dockedAmount,capacity);
+            while(it.hasNext()){
+                Bike tempBike = it.next();
+                System.out.printf(BIKE_LIST_FORMAT,tempBike.getId(),tempBike.getBattery());
+            }
+        }
+    }
+
+    /**
+     * Reads in the name of the User account to add money to and the value of money to
+     * be added. Prints out the appropriate error messages if the User does not exist
+     * or if the amount to be paid is invalid.
+     * If all conditions are met, the balance is added to the account.
+     * @param in: Open and non-null Scanner
+     * @param tSystem: non-null tSystem
+     */
+    private static void runPayCommand(Scanner in, TransportSystem tSystem){
+        String userName = in.next();
+        int amountPaid = in.nextInt();
+        if(!tSystem.userAlreadyExists(userName)){
+            System.out.printf(USER_NOT_REGISTERED, userName);
+        }
+        else if(amountPaid <= 0){
+            System.out.printf(INVALID_AMOUNT,centsToEuros(amountPaid));
+        }
+        else {//preconditions for payUserAmount are met
+            tSystem.payUserAmount(userName,amountPaid);
+            int newBalance = tSystem.getUserBalance(userName);
+            System.out.printf(PAY_REPLY,userName,centsToEuros(newBalance));
+        }
+    }
+
     public static void main(String[] args){
         Scanner input = new Scanner(System.in);
         TransportSystem GIRA = new TransportSystem();

@@ -205,4 +205,10 @@ public class Station {
     }
 
 
+    public BikeIterator getBikeIterator(){
+        sortBikes();
+        return new BikeIterator(dock, dockSize);
+    }
+
+
 }
