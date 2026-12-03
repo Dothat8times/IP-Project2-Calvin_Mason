@@ -6,8 +6,11 @@
  */
 public class Bike {
     private static final int ridableBattery = 20;
+    private static final int MINUTESPERPERCENT = 5;
     private String id;
     private int battery;
+    private boolean inUse;
+    private User rider;
 
     /**
      * This attribute is used only for measuring the amount of time a trip takes,
@@ -21,6 +24,7 @@ public class Bike {
         this.id = id;
         battery = 100;
         timeOfPickup = 0;
+        inUse = false;
     }
 
     /**
@@ -51,10 +55,9 @@ public class Bike {
         return id;
     }
 
-    public boolean isInUse() {
-        return false;
+    public boolean inUse() {
+        return inUse;
     }
-
     /**
      * checks if the bike is at a ridable battery percentage
      * @return true if battery >= 20
@@ -79,4 +82,31 @@ public class Bike {
             battery = 100;
         }
     }
+    public void updateBattery(int durationOfTrip) {
+        battery -= durationOfTrip/MINUTESPERPERCENT;
+        if (battery < 0) {
+            battery = 0;
+        }
+    }
+    public void endRide() {
+        inUse = false;
+    }
+
+    public int getTimeOfPickup() {
+        return timeOfPickup;
+    }
+
+    public void startRide(User user) {
+        rider = user;
+        inUse = true;
+    }
+    /**
+     * @pre inUse = true;
+     */
+    public User getRider() {
+        return rider;
+    }
+
+
+
 }

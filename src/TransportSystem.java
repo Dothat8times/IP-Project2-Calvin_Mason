@@ -8,6 +8,7 @@ public class TransportSystem {
 
     private static final int DEFAULT_CAPACITY = 10;
     private static final int GROWTH_FACTOR = 2;
+    private static final int MINUTES_PER_CHUNK = 45;
 
     private Station[] stations;
     private int stationsSize;
@@ -16,6 +17,7 @@ public class TransportSystem {
     private int lastRegisteredTime;
     private Bike[] ridingBikes;
     private int ridingSize;
+    private int lastTripCost;
 
 
     /**
@@ -157,6 +159,7 @@ public class TransportSystem {
         lastRegisteredTime = 0;
         ridingBikes = new Bike[DEFAULT_CAPACITY];
         ridingSize = 0;
+        lastTripCost = 0;
     }
 
     /** Takes a string representing a username and an int representing the starting balance of a user
@@ -233,10 +236,12 @@ public class TransportSystem {
      * @param timestamp not null and >= lastregRsteredTime
      */
     public void pickUp(String username, String station, int timestamp) {
-        users[userIndex(username)].startRiding();
+        int userIdx = userIndex(username);
+        users[userIdx].startRiding();
         updateDockedBikesBattery(timestamp);
         lastRegisteredTime = timestamp;
-        growRidingBikes(station, timestamp);
+        growRidingBikes(userIdx, station, timestamp);
+
 
     }
 
@@ -251,18 +256,22 @@ public class TransportSystem {
             return;
         }
         for(int i=0;i<stationsSize; i++) {
-            stations[i].chargeAllBatteries(numMinutesPast);
+            if(stations[i].getDockSize() > 0) {
+                stations[i].chargeAllBatteries(numMinutesPast);
+            }
         }
     }
 
     /**
-     * Handles adding a bike to the ridingBikes array removing said bike from its dock at its station
+     * Handles adding a bike to the ridingBikes array and removing said bike from its dock at its station
+     * attaches user to the selected bike as the rider
      * @param station not null and belonging to an existing station
      * @param timestamp not null and >= lastRegisteredTime
      */
-    private void growRidingBikes(String station, int timestamp) {
+    private void growRidingBikes(int userIdx, String station, int timestamp) {
         int stationIdx = stationIndex(station);
         Bike bikeBeingTaken = stations[stationIdx].getBiggestBike();
+        bikeBeingTaken.startRide(users[userIdx]);
         bikeBeingTaken.setTimeOfPickup(timestamp);
         if(ridingBikes.length == 0) {
             ridingBikes = new Bike[1];
@@ -270,10 +279,12 @@ public class TransportSystem {
             stations[stationIdx].takeBike();
         }
         else {
+            stations[stationIdx].takeBike();
             Bike[] newRiding = new Bike[ridingSize+1];
             for(int i=0; i<ridingSize; i++) {
                 newRiding[i] = ridingBikes[i];
             }
+
             newRiding[ridingSize] = bikeBeingTaken;
             ridingBikes = newRiding;
         }
@@ -291,7 +302,61 @@ public class TransportSystem {
     }
 
     private void shrinkRidingBikes(Bike bike) {
+        if (ridingSize == 1) {
+            ridingBikes = new Bike[--ridingSize];
+        }
+        else {
+            Bike[] newRiding = new Bike[ridingSize-1];
+            int j = 0;
+            for(int i = 0; i<ridingSize; i++) {
+                if(!ridingBikes[i].getId().equals(bike.getId())) {
+                    newRiding[j] = ridingBikes[i];
+                    j++;
+                }
+            }
+            ridingBikes = newRiding;
+            ridingSize--;
+        }
 
     }
+    private int getReturningBikeRidingIndex(String riderUsername) {
+        int ridingIndex = 0;
+        String rider = ridingBikes[ridingIndex].getRider().getName();
+        while(rider.equals(riderUsername) && ridingIndex < ridingSize) {
+            ridingIndex++;
+        }
+
+        return --ridingIndex;
+    }
+
+    public void returnBike(String username, String station, int timestamp) {
+        int userIdx = userIndex(username);
+        users[userIdx].stopRiding();
+        users[userIdx].addTrip();
+        updateDockedBikesBattery(timestamp);
+        Bike bikeGettingReturned = ridingBikes[getReturningBikeRidingIndex(username)];
+        int tripDuration = timestamp - bikeGettingReturned.getTimeOfPickup();
+        bikeGettingReturned.updateBattery(tripDuration);
+        int tripCost = calculateTripCost(tripDuration);
+        users[userIdx].payForTrip(tripCost);
+        lastTripCost = tripCost;
+        shrinkRidingBikes(bikeGettingReturned);
+        stations[stationIndex(station)].returnBike(bikeGettingReturned);
+
+        lastRegisteredTime = timestamp;
+
+    }
+
+    private int calculateTripCost(int tripDuration) {
+        int cost = tripDuration / MINUTES_PER_CHUNK;
+        if(tripDuration % MINUTES_PER_CHUNK != 0) {
+            cost++;
+        }
+        return cost * 100;
+    }
+    public int getLastTripCost() {
+        return lastTripCost;
+    }
+
 
 }
